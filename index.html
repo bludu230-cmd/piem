@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Мои заявки — Приёмка номеров</title>
+  <meta name="description" content="Личный кабинет приёмки номеров: подключайте номера Telegram, Discord и Steam, следите за статусами и вознаграждениями в долларах.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0D0D0D" id="meta-theme">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem("pr-theme"); } catch (e) {}
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = saved === "dark" || saved === "light" ? saved : (dark ? "dark" : "light");
+      root.setAttribute("data-theme", theme);
+      var meta = document.getElementById("meta-theme");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0D0D0D" : "#F5F5F5");
+    })();
+  </script>
+</head>
+<body>
+  <canvas class="snow-canvas" id="snow" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main" id="skip-link" hidden>Перейти к содержанию</a>
+
+  <!-- ============================== ВХОД ПО ТОКЕНУ ============================== -->
+  <main class="login" id="login-view" aria-labelledby="login-title">
+    <div class="login-inner">
+      <header class="login-head">
+        <span class="login-brand"><span>Приёмка</span> <span class="login-brand-b">номеров</span></span>
+        <button class="icon-btn login-snow" data-snow-toggle type="button" aria-pressed="true" aria-label="Убрать снег" title="Убрать снег">
+          <span class="icon icon-snow" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn login-theme" id="login-theme-toggle" type="button" aria-label="Включить светлую тему" title="Включить светлую тему">
+          <span class="icon icon-sun theme-icon theme-icon-sun" aria-hidden="true"></span>
+          <span class="icon icon-moon theme-icon theme-icon-moon" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <section class="card login-card">
+        <h1 class="login-title" id="login-title" tabindex="-1">Доступ по токену</h1>
+        <p class="login-desc">Введите токен доступа, который вам выдал администратор. Токен привязан к вашему юзернейму.</p>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="login-token">Токен доступа</label>
+            <input class="input login-input" id="login-token" name="token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pr_…" aria-describedby="login-error">
+            <p class="field-error" id="login-error" role="alert" hidden></p>
+            <p class="field-hint" id="login-server-note" role="status" hidden>Сервер кабинета не запущен. Запустите <code class="code">preview.bat</code> в папке сайта и обновите страницу.</p>
+          </div>
+          <button class="btn btn-accent btn-block" id="login-submit" type="submit">Открыть кабинет</button>
+        </form>
+        <a class="support-link" href="https://t.me/magixxx1" target="_blank" rel="noopener noreferrer">
+          <span class="icon icon-support" aria-hidden="true"></span>
+          <span>Поддержка в Telegram: @magixxx1</span>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <div class="app" id="app" hidden>
+    <!-- ============================== TOP BAR ============================== -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="topbar-brand" href="#numbers" data-view-link="numbers">
+          <span class="topbar-brand-a">Приёмка</span> <span class="topbar-brand-b">номеров</span>
+        </a>
+        <nav class="topnav" id="topnav" aria-label="Разделы">
+          <a class="topnav-link" href="#numbers" data-view-link="numbers" aria-label="Мои заявки">
+            <span class="icon icon-sidebar-simple" aria-hidden="true"></span>
+            <span class="topnav-text">Мои заявки</span>
+          </a>
+          <a class="topnav-link" href="#connect" data-view-link="connect" aria-label="Сдать номер">
+            <span class="icon icon-plus-circle" aria-hidden="true"></span>
+            <span class="topnav-text">Сдать номер</span>
+          </a>
+          <a class="topnav-link" href="#profile" data-view-link="profile" aria-label="Профиль">
+            <span class="icon icon-user" aria-hidden="true"></span>
+            <span class="topnav-text">Профиль</span>
+          </a>
+          <a class="topnav-link" href="#admin" data-view-link="admin" id="topbar-admin" aria-label="Админ-панель" hidden>
+            <span class="icon icon-shield-check" aria-hidden="true"></span>
+            <span class="topnav-text">Админ-панель</span>
+          </a>
+        </nav>
+        <div class="topbar-tools">
+          <span class="topbar-user">
+            <span class="topbar-user-name" id="topbar-user-name">@supplier</span>
+            <span class="topbar-user-role" id="topbar-user-role">Поставщик</span>
+          </span>
+          <a class="icon-btn topbar-support" href="https://t.me/magixxx1" target="_blank" rel="noopener noreferrer" aria-label="Поддержка в Telegram" title="Поддержка в Telegram">
+            <span class="icon icon-support" aria-hidden="true"></span>
+          </a>
+          <button class="icon-btn topbar-snow" data-snow-toggle type="button" aria-pressed="true" aria-label="Убрать снег" title="Убрать снег">
+            <span class="icon icon-snow" aria-hidden="true"></span>
+          </button>
+          <button class="icon-btn topbar-theme" id="theme-toggle" type="button" aria-label="Включить светлую тему" title="Включить светлую тему">            <span class="icon icon-sun theme-icon theme-icon-sun" aria-hidden="true"></span>
+            <span class="icon icon-moon theme-icon theme-icon-moon" aria-hidden="true"></span>
+          </button>
+          <button class="icon-btn topbar-logout" id="logout-button" type="button" aria-label="Выйти" title="Выйти">
+            <span class="icon icon-sign-out" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main" id="main" tabindex="-1">
+      <!-- ============================== МОИ НОМЕРА ============================== -->
+      <section class="view" id="view-numbers" data-view="numbers" aria-labelledby="numbers-title">
+        <header class="page-head">
+          <h1 class="page-title" id="numbers-title" tabindex="-1">Мои заявки</h1>
+          <p class="page-sub">Номера, которые вы подключили, и их состояние</p>
+          <div class="page-actions">
+            <button class="btn btn-accent" type="button" data-goto="connect">Сдать номер</button>
+          </div>
+        </header>
+        <hr class="rule">
+        <p class="hint">За каждый принятый номер начисляется оплата — она появится в строке заявки.</p>
+        <ul class="number-list" id="number-list" aria-label="Подключённые номера"></ul>
+        <p class="empty-note" id="numbers-empty" hidden>Заявок пока нет. Нажмите «Сдать номер», чтобы отправить первый.</p>
+      </section>
+
+      <!-- ============================== ПОДКЛЮЧИТЬ НОМЕР ============================== -->
+      <section class="view" id="view-connect" data-view="connect" aria-labelledby="connect-title" hidden>
+        <header class="page-head">
+          <h1 class="page-title" id="connect-title" tabindex="-1">Сдать номер</h1>
+          <p class="page-sub">Номер телефона и коды подтверждения из SMS</p>
+        </header>
+        <hr class="rule">
+
+        <form class="card form-card" id="connect-form" novalidate>
+          <h2 class="card-title">Новая заявка</h2>
+          <p class="card-desc">Введите номер телефона аккаунта, который подключаете. Мы отправим код подтверждения по SMS.</p>
+
+          <div class="field">
+            <span class="field-label" id="service-label">Сервис</span>
+            <div class="segmented" id="service-options" role="radiogroup" aria-labelledby="service-label"></div>
+            <p class="reward-note" id="reward-note">Оплата за номер: <strong id="reward-amount">$1.50</strong></p>
+            <p class="field-hint" id="service-empty" hidden>Сейчас нет доступных сервисов. Загляните позже.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="phone">Номер телефона</label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00" maxlength="24" spellcheck="false" aria-describedby="phone-error phone-hint">
+            <p class="field-error" id="phone-error" role="alert" hidden>Введите номер телефона — минимум 10 цифр.</p>
+            <p class="field-hint" id="phone-hint">Коды подтверждения из SMS придут на этот номер.</p>
+          </div>
+
+          <div class="service-fields" id="service-fields"></div>
+
+          <button class="btn btn-accent btn-block" id="connect-submit" type="submit">Отправить заявку</button>
+          <p class="form-note">После отправки заявка появится в «Моих заявках» со статусом «На проверке».</p>
+        </form>
+      </section>
+
+      <!-- ============================== ПРОФИЛЬ ============================== -->
+      <section class="view" id="view-profile" data-view="profile" aria-labelledby="profile-title" hidden>
+        <header class="page-head">
+          <h1 class="page-title" id="profile-title" tabindex="-1">Профиль</h1>
+          <p class="page-sub">Ваш лимит номеров на сутки и вознаграждения</p>
+        </header>
+        <hr class="rule">
+
+        <dl class="card profile-card">
+          <div class="profile-row">
+            <dt id="profile-name">Поставщик</dt>
+            <dd id="profile-username">@supplier</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Приём заявок</dt>
+            <dd>Открыт</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Лимит на сутки</dt>
+            <dd id="profile-limit">Осталось номеров: 15 из 20 за сутки</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Заявок всего</dt>
+            <dd id="profile-count">5</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Выплат начислено</dt>
+            <dd id="profile-rewards">1</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Всего начислено</dt>
+            <dd id="profile-earned">$1.50</dd>
+          </div>
+          <div class="profile-row">
+            <dt>Баланс</dt>
+            <dd><span id="profile-balance">$12.50</span> <button class="btn btn-secondary btn-small" type="button" data-goto="withdraw">Вывести</button></dd>
+          </div>
+          <div class="profile-row">
+            <dt>С нами с</dt>
+            <dd id="profile-since">13.12.2026</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ============================== ВЫВОД СРЕДСТВ ============================== -->
+      <section class="view" id="view-withdraw" data-view="withdraw" aria-labelledby="withdraw-title" hidden>
+        <header class="page-head">
+          <h1 class="page-title" id="withdraw-title" tabindex="-1">Вывод средств</h1>
+          <p class="page-sub">Баланс и заявки на выплату через CryptoBot</p>
+        </header>
+        <hr class="rule">
+
+        <form class="card form-card" id="withdraw-form" novalidate>
+          <h2 class="card-title">Заявка на вывод</h2>
+          <p class="card-desc">Вознаграждения за принятые номера копятся на балансе. Выплату проводит администратор вручную через CryptoBot.</p>
+          <div class="field">
+            <span class="field-label">Доступно на балансе</span>
+            <p class="reward-note" id="withdraw-balance">$0.00</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="withdraw-amount">Сумма, $</label>
+            <input class="input" id="withdraw-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="withdraw-error">
+            <p class="field-error" id="withdraw-error" role="alert" hidden></p>
+            <p class="field-hint">Можно вывести всю сумму или её часть.</p>
+          </div>
+          <button class="btn btn-accent btn-block" id="withdraw-submit" type="submit">Вывести</button>
+        </form>
+
+        <h2 class="section-heading">Мои заявки на вывод</h2>
+        <ul class="number-list" id="withdraw-list" aria-label="Заявки на вывод"></ul>
+        <p class="empty-note" id="withdraw-empty" hidden>Заявок на вывод пока нет.</p>
+      </section>
+
+      <!-- ============================== АДМИН-ПАНЕЛЬ ============================== -->
+      <section class="view" id="view-admin" data-view="admin" aria-labelledby="admin-title" hidden>
+        <header class="page-head">
+          <h1 class="page-title" id="admin-title" tabindex="-1">Админ-панель</h1>
+          <p class="page-sub" id="admin-sub">Заявки, сервисы, доступы, выплаты и сводка</p>
+        </header>
+        <hr class="rule">
+        <div id="admin-content"></div>
+      </section>
+
+      <noscript>
+        <p class="empty-note">Для работы личного кабинета включите JavaScript в браузере.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" aria-hidden="true">
+    <span class="icon icon-check-circle" aria-hidden="true"></span>
+    <span id="toast-text"></span>
+  </div>
+  <div class="sr-only" id="live" aria-live="polite" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
